@@ -1,0 +1,17 @@
+{
+  "name": "SIS - Ubuntu C++ development",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "overrideCommand": true,
+  "postCreateCommand": "cmake -S . -B build && cmake --build build --parallel 2",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools"
+      ]
+    }
+  }
+}
