@@ -27,11 +27,17 @@ Kullanım: [MANUAL.md](MANUAL.md)
 - Bash: ağ, volume ve konteynerlerin yönetimi
 - GitHub Actions: derleme ve testler
 
-İlk CI akışı C++ iskeletini derler ve Bash dosyalarını ShellCheck ile kontrol eder. Veritabanı ve Docker entegrasyon testleri, ilgili kod tamamlandığında eklenecek.
+CI akışı Ubuntu üzerinde C++ iskeletini derler ve Bash dosyalarını ShellCheck ile kontrol eder. Docker imajını derler, konteyner içinde yardım/sürüm komutlarını çalıştırır ve libpqxx geliştirme paketini doğrular. PostgreSQL ve CRUD entegrasyon testleri ilgili kod tamamlandığında eklenecek.
+
+Başarılı ortam kontrolü: https://github.com/Yigitcecens/sis-project/actions/runs/46550344953
 
 Depo: https://github.com/Yigitcecens/sis-project
 
 Proje panosu: https://github.com/users/Yigitcecens/projects/1
+
+Wiki: https://github.com/Yigitcecens/sis-project/wiki
+
+Docker Hub okul hesabının oluşturulması ve doğrulanması henüz tamamlanmadı.
 
 ## Sonraki işler
 
