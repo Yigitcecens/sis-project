@@ -25,7 +25,7 @@ Bu imaj yalnızca başlangıç CLI uygulamasını içerir. Henüz PostgreSQL kon
 
 Sonraki aşamada `.env.example` dosyası `.env` olarak kopyalanacak ve yerel veritabanı ayarları doldurulacak. Gerçek şifreler Git'e eklenmemelidir.
 
-GitHub ve Docker Hub hesapları için ödevde okul e-postası şartı vardır. GitHub hesabındaki okul e-postası doğrulandı. Docker Hub hesabı ve imaj yayını henüz tamamlanmadı.
+GitHub ve Docker Hub hesapları için ödevde okul e-postası şartı vardır. GitHub hesabındaki okul e-postası doğrulandı. Docker Hub `yigitcecens` hesabı da okul e-postasıyla oluşturuldu ve doğrulandı. İmaj yayını sonraki aşamada yapılacak.
 
 ## Geliştirme ortamı kontrolü
 

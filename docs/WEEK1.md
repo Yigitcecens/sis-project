@@ -37,9 +37,9 @@ Bu sonuç GitHub Actions ortamında doğrulandı; yerel Mac'e Docker kurulmuş o
 - Ortam doğrulaması ve düzeltmesi: https://github.com/Yigitcecens/sis-project/pull/7
 - Wiki: https://github.com/Yigitcecens/sis-project/wiki
 
-## İlk kontrol için kalan hesap işlemi
+## Docker Hub hesabı
 
-Docker Hub hesabının okul e-postasıyla oluşturulması ve doğrulanması henüz tamamlanmadı. Bu hesap işlemi bitmeden ilk hafta şartlarının tamamı karşılandı denemez. Uygulama imajının yayımlanması ikinci hafta planındadır.
+`yigitcecens` hesabı okul e-postasıyla oluşturuldu. Docker hesap ayarlarında e-postanın VERIFIED durumu kontrol edildi. Uygulama imajının yayımlanması ikinci hafta planındadır.
 
 ## Sonraki haftalar
 

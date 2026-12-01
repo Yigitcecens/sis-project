@@ -37,7 +37,7 @@ Proje panosu: https://github.com/users/Yigitcecens/projects/1
 
 Wiki: https://github.com/Yigitcecens/sis-project/wiki
 
-Docker Hub okul hesabının oluşturulması ve doğrulanması henüz tamamlanmadı.
+Docker Hub: `yigitcecens`. Okul e-postasıyla hesap oluşturuldu ve e-posta doğrulandı. İlk imaj yayını ikinci hafta planındadır.
 
 ## Sonraki işler
 
