@@ -31,6 +31,8 @@ Kullanım: [MANUAL.md](MANUAL.md)
 
 Depo: https://github.com/Yigitcecens/sis-project
 
+Proje panosu: https://github.com/users/Yigitcecens/projects/1
+
 ## Sonraki işler
 
 Önce Docker ağı, kalıcı volume ve PostgreSQL başlatma adımları tamamlanacak. Ardından libpqxx bağlantısı, CRUD komutları, doğrulama, logging ve testler eklenecek. Docker Hub imajı henüz yayımlanmadı.
