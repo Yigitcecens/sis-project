@@ -4,7 +4,7 @@ Ubuntu 22.04 için derleme araçları:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y g++ cmake pkg-config libpqxx-dev shellcheck
+sudo apt-get install -y g++ make cmake pkg-config libpqxx-dev shellcheck
 cmake -S . -B build
 cmake --build build
 ./build/sis --help
