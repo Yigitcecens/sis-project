@@ -1,19 +1,38 @@
 #include "sis/student.hpp"
+#include <pqxx/pqxx>
 #include <iostream>
 #include <string>
 
 int main(int argc, char* argv[]) {
-    if (argc == 1 || (argc == 2 && std::string(argv[1]) == "--help")) {
-        std::cout << "Student Information System - initial scaffold\n"
-                  << "Usage: sis [--help | --version]\n"
-                  << "Planned commands: add, list, update, delete.\n"
-                  << "Database operations are not implemented yet.\n";
+    const std::string command = argc == 2 ? argv[1] : "";
+    if (argc == 1 || command == "--help") {
+        std::cout << "Student Information System\n"
+                  << "Usage: sis [--help | --version | --db-check]\n"
+                  << "CRUD commands will be added in the next stage.\n";
         return 0;
     }
-    if (argc == 2 && std::string(argv[1]) == "--version") {
-        std::cout << "sis 0.1.0\n";
+    if (command == "--version") {
+        std::cout << "sis 0.2.0\n";
         return 0;
     }
-    std::cerr << "Command not available in this initial version. Use --help.\n";
+    if (command == "--db-check") {
+        try {
+            // libpq reads PGHOST, PGPORT, PGUSER, PGDATABASE and PGPASSWORD.
+            pqxx::connection connection;
+            pqxx::read_transaction transaction(connection);
+            const auto result = transaction.exec("SELECT 1");
+            if (result.size() != 1 || result[0][0].as<int>() != 1) {
+                std::cerr << "Unexpected database response.\n";
+                return 1;
+            }
+            std::cout << "Database connection: OK\n";
+            return 0;
+        } catch (const std::exception&) {
+            // Connection errors can contain credentials; do not print them.
+            std::cerr << "Database connection failed. Check DB status and PG settings.\n";
+            return 1;
+        }
+    }
+    std::cerr << "Unknown command or arguments. Use --help.\n";
     return 2;
 }
