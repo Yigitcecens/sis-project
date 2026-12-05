@@ -30,3 +30,10 @@ jobs:
           docker build -t sis-project-app:ci .
           docker run --rm sis-project-app:ci --help
           docker run --rm sis-project-app:ci --version
+  docker-lifecycle:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Bash and Docker lifecycle
+        run: ./scripts/verify-docker.sh
