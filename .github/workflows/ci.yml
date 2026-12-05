@@ -1,26 +1,32 @@
-name: Initial build
+name: Week 2 checks
 on:
   push:
-    branches: ['main', 'develop', 'feature/**']
+    branches: [main, develop, 'feature/**']
   pull_request:
-    branches: ['main', 'develop']
+    branches: [main, develop]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  bootstrap:
+  build:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install build tools
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y g++ cmake shellcheck
-      - name: Check Bash scripts
-        run: shellcheck scripts/*.sh
-      - name: Build initial CLI
+          sudo apt-get install -y g++ make cmake pkg-config libpqxx-dev shellcheck
+      - name: Build C++ application
+        run: cmake -S . -B build && cmake --build build --parallel 2
+      - name: Check command interface
         run: |
-          cmake -S . -B build
-          cmake --build build --parallel 2
           ./build/sis --help
           ./build/sis --version
+          if ./build/sis unsupported; then exit 1; fi
+      - name: Check Bash scripts
+        run: shellcheck scripts/*.sh
+      - name: Build runtime image
+        run: |
+          docker build -t sis-project-app:ci .
+          docker run --rm sis-project-app:ci --help
+          docker run --rm sis-project-app:ci --version
