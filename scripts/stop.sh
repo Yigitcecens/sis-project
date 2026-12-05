@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
-trap 'printf "stop.sh failed at line %s\n" "$LINENO" >&2' ERR
-
-if [[ "${1:-}" == --help ]]; then
-    printf 'Usage: ./scripts/stop.sh\n'
-    printf 'Initial scaffold. Container cleanup will be added next.\n'
-    exit 0
-fi
-
-# TODO: Stop/remove project containers and the network; retain the data volume.
-printf 'No container cleanup is implemented in this initial version.\n'
+# shellcheck source=common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/common.sh"
+[[ $# == 0 ]] || fail 'Usage: ./scripts/stop.sh'
+require_docker
+lock_project
+check_existing_ownership
+remove_runtime
+printf 'Containers and network removed. Data volume retained: %s\n' "$VOLUME"
