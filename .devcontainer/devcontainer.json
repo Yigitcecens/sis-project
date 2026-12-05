@@ -2,7 +2,8 @@
   "name": "SIS - Ubuntu C++ development",
   "build": {
     "dockerfile": "../Dockerfile",
-    "context": ".."
+    "context": "..",
+    "target": "build"
   },
   "overrideCommand": true,
   "postCreateCommand": "cmake -S . -B build && cmake --build build --parallel 2",
