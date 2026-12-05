@@ -1,0 +1,34 @@
+name: Publish week 2 image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Docker lifecycle before publishing
+        run: ./scripts/verify-docker.sh
+      - name: Build application image
+        run: docker build -t sis-project-app:local .
+      - name: Login to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          test -n "$DOCKERHUB_TOKEN" || { echo 'Set the DOCKERHUB_TOKEN Actions secret before publishing.'; exit 1; }
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username yigitcecens --password-stdin
+      - name: Publish v0.2 and latest
+        env:
+          DOCKERHUB_USERNAME: yigitcecens
+        run: ./scripts/push.sh v0.2
+      - name: Verify anonymous registry access
+        run: |
+          ANONYMOUS_CONFIG=$(mktemp -d)
+          DOCKER_CONFIG="$ANONYMOUS_CONFIG" docker manifest inspect yigitcecens/sis-project-app:v0.2
+          rm -rf "$ANONYMOUS_CONFIG"
+      - name: Logout
+        if: always()
+        run: docker logout

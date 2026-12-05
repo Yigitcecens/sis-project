@@ -1,6 +1,48 @@
 # Kurulum
 
-Ubuntu 22.04 için derleme araçları:
+## Ortam
+
+Bash ve çalışan Docker Engine gerekir. Ubuntu üzerinde Docker Engine; macOS/Windows üzerinde Docker Desktop ya da Docker çalıştıran bir Linux geliştirme ortamı kullanılabilir. GitHub Actions kontrolleri Ubuntu 22.04 üzerinde çalışır. Docker Compose gerekmez ve kullanılmaz.
+
+```bash
+docker version
+docker info
+cp .env.example .env
+```
+
+`.env` içindeki `POSTGRES_PASSWORD=change-this-password` değerini kendi yerel parolanla değiştir. Değerleri tırnaksız yaz: `KEY=value`. Dosya bir shell betiği olarak çalıştırılmaz. Dış ortam değişkenleri dosyadaki değerlerden önceliklidir. Gerçek şifreyi GitHub'a yükleme.
+
+```bash
+./scripts/start.sh
+./scripts/status.sh
+docker exec sis-project-app sis --version
+docker exec sis-project-app sis --db-check
+```
+
+İlk çalıştırma PostgreSQL imajını indirir ve uygulama imajını derler; internet gerekir. PostgreSQL için resmî `postgres:latest` imajı kullanılır. Veriler `/var/lib/postgresql` yoluna bağlanan `sis-project-data` volume'ünde saklanır. PGDATA bu yolun `data` alt dizinidir. Mevcut veri dizini farklı bir PostgreSQL ana sürümüne otomatik yükseltilmez; yükseltme için yedekleme/taşıma gerekir.
+
+Varsayılan adlar:
+
+| Kaynak | Ad |
+|---|---|
+| PostgreSQL konteyneri | sis-project-db |
+| Uygulama konteyneri | sis-project-app |
+| Özel bridge ağı | sis-project-net |
+| Kalıcı veri volume'ü | sis-project-data |
+| Yerel uygulama imajı | sis-project-app:local |
+
+PostgreSQL portu bilgisayara açılmaz. Uygulama DB'ye ağ içindeki konteyner adıyla bağlanır. `DB_READY_TIMEOUT` saniye cinsindedir; varsayılan örnek 90 saniyedir.
+
+## Sorun giderme
+
+- Docker daemon erişilemiyorsa Docker'ı başlat ve `docker info` sonucunu kontrol et.
+- DB hazır olmuyorsa `docker logs sis-project-db` çıktısını incele.
+- Mevcut volume ilk başlatmadaki kullanıcı/parolayı saklar. `.env` parolasını değiştirmek mevcut DB parolasını değiştirmez; eski doğru ayarı kullan veya PostgreSQL içinde parolayı değiştir.
+- Aynı isimde bu projeye ait olmayan bir kaynak varsa betikler onu değiştirmeden durur. Farklı bir `SIS_PROJECT` adı seçebilirsin.
+- İşlem kesilip `.sis-lock` kalmışsa başka bir betiğin çalışmadığını kontrol ettikten sonra boş kilit dizinini `rmdir .sis-lock` ile kaldır.
+- Betikler hata durumunda yalnızca o başlatmada oluşturulan konteynerleri ve ağı temizler; veri volume'ü korunur.
+
+## Yerel C++ derlemesi
 
 ```bash
 sudo apt-get update
@@ -10,34 +52,22 @@ cmake --build build
 ./build/sis --help
 ```
 
-macOS veya Windows'ta Docker kullanılabilir. Windows için Bash komutları WSL üzerinden çalıştırılmalıdır.
-
-## İlk Docker imajı
-
-Docker kurulu ve açık bir bilgisayarda:
+Ubuntu üzerinde imaj/yaşam döngüsü doğrulaması:
 
 ```bash
-docker build -t sis-project-app:dev .
-docker run --rm sis-project-app:dev --help
+shellcheck scripts/*.sh
+./scripts/verify-docker.sh
 ```
 
-Bu imaj yalnızca başlangıç CLI uygulamasını içerir. Henüz PostgreSQL konteynerini başlatmaz veya veritabanına bağlanmaz.
+## Docker Hub yayını
 
-Sonraki aşamada `.env.example` dosyası `.env` olarak kopyalanacak ve yerel veritabanı ayarları doldurulacak. Gerçek şifreler Git'e eklenmemelidir.
+GitHub ve Docker Hub hesapları okul e-postasıyla oluşturuldu ve doğrulandı. GitHub deposunun Actions secrets bölümünde yalnızca yayın için kullanılan `DOCKERHUB_TOKEN` tanımlanır. Token dosyaya, commit'e veya rapora yazılmaz.
 
-GitHub ve Docker Hub hesapları için ödevde okul e-postası şartı vardır. GitHub hesabındaki okul e-postası doğrulandı. Docker Hub `yigitcecens` hesabı da okul e-postasıyla oluşturuldu ve doğrulandı. İmaj yayını sonraki aşamada yapılacak.
+`Publish week 2 image` workflow'u main dalından başlatılır. Önce Docker yaşam döngüsünü test eder; sonra imajı derleyip `yigitcecens/sis-project-app:v0.2` ve `latest` olarak yayımlar. Son adım boş bir Docker kimlik bilgisi diziniyle manifest sorgulayarak anonim erişimi kontrol eder.
 
-## Geliştirme ortamı kontrolü
-
-GitHub Actions akışı Ubuntu üzerinde C++ derleyicisini, CMake'i, Docker'ı ve libpqxx geliştirme paketini kontrol eder. Ardından Dockerfile'dan başlangıç imajını derler, imaj içinde CLI'ı çalıştırır ve libpqxx başlıklarının mevcut olduğunu doğrular.
-
-Yerelde aynı kontrol:
+Elle yayın için Docker Hub oturumu açıldıktan sonra:
 
 ```bash
-docker version
-docker build -t sis-project-app:week1 .
-docker run --rm sis-project-app:week1 --help
-docker run --rm sis-project-app:week1 --version
+docker build -t sis-project-app:local .
+./scripts/push.sh v0.2
 ```
-
-`.devcontainer/devcontainer.json`, VS Code Dev Containers veya GitHub Codespaces ile aynı Ubuntu/C++ ortamının açılması için eklenmiştir. Yerel bilgisayarda konteyner açmak için Docker kurulu ve açık olmalıdır. Bu yapılandırma kendi başına Codespace oluşturmaz.

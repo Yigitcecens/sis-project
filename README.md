@@ -1,44 +1,48 @@
 # Student Information System
 
-Şefik Yiğit Çeçen - 230304052
+Şefik Yiğit Çeçen — 230304052
 
-Sistem Programlama dönem projesi için C++ ile bir öğrenci bilgi sistemi geliştirilecek. Uygulama PostgreSQL kullanacak ve Docker konteynerlerinde çalışacak. Konteynerler Bash betikleriyle yönetilecek; Docker Compose kullanılmayacak.
+C++ ve PostgreSQL kullanan Sistem Programlama dönem projesi. Konteynerler Bash betikleriyle yönetiliyor; Docker Compose kullanılmıyor.
 
-## İlk hafta
+## İkinci hafta — 9 Aralık 2026
 
-Bu aşamada proje planı, C++ başlangıç uygulaması, derleme dosyası ve kurulum belgeleri bulunuyor. `start.sh` ve `stop.sh` henüz iskelet halinde. Veritabanı bağlantısı ve öğrenci ekleme/listeleme/güncelleme/silme işlemleri sonraki aşamalarda eklenecek.
+Bu sürüm uygulama ve PostgreSQL konteynerlerini aynı özel Docker ağında çalıştırır. PostgreSQL verisi kalıcı volume'de tutulur. `start.sh` veritabanı hazır olduktan sonra C++ uygulamasının bağlantısını kontrol eder. Öğrenci CRUD komutları final aşamasında eklenecek.
 
 ```bash
-cmake -S . -B build
-cmake --build build
-./build/sis --help
+cp .env.example .env
+# .env içindeki POSTGRES_PASSWORD değerini değiştir.
+./scripts/start.sh
+./scripts/status.sh
+docker exec sis-project-app sis --db-check
+./scripts/stop.sh
 ```
 
-Kurulum: [INSTALL.md](INSTALL.md)  
-Kullanım: [MANUAL.md](MANUAL.md)  
-İş planı: [docs/PLAN.md](docs/PLAN.md)  
-İlerleme notu: [docs/WEEK1.md](docs/WEEK1.md)
+`stop.sh` konteynerleri ve ağı kaldırır, veri volume'ünü korur. `start.sh` tekrar çalıştırıldığında aynı kaynakları kullanır; durdurulmuş konteynerleri yeniden başlatır. Uygulama imajı değişirse uygulama konteyneri yenilenir.
 
-## Planlanan yapı
+## Belgeler
 
-- `src/` ve `include/`: C++ uygulaması
-- PostgreSQL: öğrenci kayıtları ve transaction yönetimi
-- Docker: uygulama ve veritabanı için ayrı konteynerler
-- Bash: ağ, volume ve konteynerlerin yönetimi
-- GitHub Actions: derleme ve testler
+- [Kurulum](INSTALL.md)
+- [Kullanım](MANUAL.md)
+- [İş planı](docs/PLAN.md)
+- [İlk hafta raporu](docs/WEEK1.md)
+- [İkinci hafta raporu](docs/WEEK2.md)
 
-CI akışı Ubuntu üzerinde C++ iskeletini derler ve Bash dosyalarını ShellCheck ile kontrol eder. Docker imajını derler, konteyner içinde yardım/sürüm komutlarını çalıştırır ve libpqxx geliştirme paketini doğrular. PostgreSQL ve CRUD entegrasyon testleri ilgili kod tamamlandığında eklenecek.
+## Bağlantılar
 
-Başarılı ortam kontrolü: https://github.com/Yigitcecens/sis-project/actions/runs/46550344953
+- Depo: https://github.com/Yigitcecens/sis-project
+- Projects: https://github.com/users/Yigitcecens/projects/1
+- Wiki: https://github.com/Yigitcecens/sis-project/wiki
+- GitHub Actions: https://github.com/Yigitcecens/sis-project/actions
+- Docker Hub uygulama imajı adresi: https://hub.docker.com/r/yigitcecens/sis-project-app
 
-Depo: https://github.com/Yigitcecens/sis-project
+Docker Hub yayını tamamlanınca `v0.2` etiketi kullanılacak. Yayın ve anonim erişim doğrulaması ikinci hafta raporunda ayrıca belirtilecek.
 
-Proje panosu: https://github.com/users/Yigitcecens/projects/1
+## Kontroller
 
-Wiki: https://github.com/Yigitcecens/sis-project/wiki
+```bash
+./scripts/verify-docker.sh
+```
 
-Docker Hub: `yigitcecens`. Okul e-postasıyla hesap oluşturuldu ve e-posta doğrulandı. İlk imaj yayını ikinci hafta planındadır.
+Bu komut ayrı bir test adı altında gerçek konteynerler oluşturur. Tekrarlanan başlatma/durdurma, ağ izolasyonu, libpqxx bağlantısı, yanlış parola ve veri kalıcılığı kontrol edilir. Yalnızca test kaynakları temizlenir. Mevcut proje verisine dokunulmaz.
 
-## Sonraki işler
-
-Önce Docker ağı, kalıcı volume ve PostgreSQL başlatma adımları tamamlanacak. Ardından libpqxx bağlantısı, CRUD komutları, doğrulama, logging ve testler eklenecek. Docker Hub imajı henüz yayımlanmadı.
+CI aynı kontrolleri Ubuntu üzerinde çalıştırır. Hesap şifreleri ve `.env` depoya eklenmez.
