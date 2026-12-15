@@ -69,7 +69,7 @@ Gerçek sonuç ve çalışma bağlantıları: [Doğrulama kaydı](docs/VERIFICAT
 - Projects: https://github.com/users/Yigitcecens/projects/1
 - Wiki: https://github.com/Yigitcecens/sis-project/wiki
 
-GitHub ve Docker Hub hesapları okul e-postasıyla oluşturuldu ve doğrulandı. Final imaj etiketi `yigitcecens/sis-project-app:v1.0`; yayın durumu doğrulama kaydında belirtilir. İmajın bağımsız komutları DB ayarları verilerek çalıştırılabilir; normal kullanım için yukarıdaki Bash akışı kullanılır.
+GitHub ve Docker Hub hesapları okul e-postasıyla oluşturuldu ve doğrulandı. Final imajı `yigitcecens/sis-project-app:v1.0` ve `latest` etiketleriyle 15 Aralık 2026 tarihinde yayımlandı; anonim erişim kontrolü başarılı. [v1.0 sürümü](https://github.com/Yigitcecens/sis-project/releases/tag/v1.0) ve yayın kanıtları doğrulama kaydında bulunur. İmajın bağımsız komutları DB ayarları verilerek çalıştırılabilir; normal kullanım için yukarıdaki Bash akışı kullanılır.
 
 ## Belgeler ve teslim
 

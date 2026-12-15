@@ -19,7 +19,16 @@ CI: https://github.com/Yigitcecens/sis-project/actions/runs/49580225165
 
 ## Yayın
 
-Final v1.0 yayını, anonim erişim kontrolü ve release etiketi bu kayıt güncellenirken ayrıca doğrulanacak. Önceki v0.2 imajı final uygulamanın kanıtı olarak kullanılmaz.
+15 Aralık 2026 tarihinde main sürümü `2a7dca88a4c836b5fc31a8e41778b344ed4949f0` üzerinden final imajı yayımlandı.
+
+- Main CI: https://github.com/Yigitcecens/sis-project/actions/runs/49583227076 — başarılı.
+- Yayın ve anonim erişim kontrolü: https://github.com/Yigitcecens/sis-project/actions/runs/49583430185 — başarılı.
+- İmaj: `yigitcecens/sis-project-app:v1.0`; `latest` aynı manifesti gösterir.
+- Manifest digest: `sha256:1f610aa847a75daef892f6cd6d3cf329ffe4d09eecf012354da6f15eb60ed940`.
+- Docker Hub: https://hub.docker.com/r/yigitcecens/sis-project-app
+- GitHub release: https://github.com/Yigitcecens/sis-project/releases/tag/v1.0
+
+Yayın öncesi gerçek Docker CRUD/rollback, kalıcılık ve reset kontrolleri tekrar başarılı geçti. Ardından kimlik doğrulaması olmayan ayrı Docker yapılandırmasıyla final manifestine erişildi. Yayın sonrası eklenen sonuç belgeleri uygulama kodunu, Dockerfile'ı, betikleri veya testleri değiştirmez. Final ZIP, v1.0 etiketinin dosyalarıyla eşleştirilir.
 
 ## Sunum ve gönderim
 
