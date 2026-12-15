@@ -1,39 +1,51 @@
-name: Week 2 checks
+name: CI
 on:
   push:
-    branches: [main, develop, 'feature/**']
+    branches: ['main', 'develop', 'feature/**']
   pull_request:
-    branches: [main, develop]
+    branches: ['main', 'develop']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
+  build-test:
     runs-on: ubuntu-22.04
+    services:
+      postgres:
+        image: postgres:latest
+        env:
+          POSTGRES_USER: sis
+          POSTGRES_DB: sis_test
+          POSTGRES_PASSWORD: ci-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sis -d sis_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: sis
+      PGDATABASE: sis_test
+      PGPASSWORD: ci-test-only
+      PGCONNECT_TIMEOUT: '5'
     steps:
       - uses: actions/checkout@v4
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y g++ make cmake pkg-config libpqxx-dev shellcheck
-      - name: Build C++ application
-        run: cmake -S . -B build && cmake --build build --parallel 2
-      - name: Check command interface
-        run: |
-          ./build/sis --help
-          ./build/sis --version
-          if ./build/sis unsupported; then exit 1; fi
       - name: Check Bash scripts
-        run: shellcheck scripts/*.sh
-      - name: Build runtime image
-        run: |
-          docker build -t sis-project-app:ci .
-          docker run --rm sis-project-app:ci --help
-          docker run --rm sis-project-app:ci --version
+        run: shellcheck scripts/*.sh sis
+      - name: Test Bash failure paths with simulated Docker
+        run: python3 tests/orchestration_simulated.py
+      - name: Build, unit tests, integration tests
+        run: ./scripts/test.sh --integration
   docker-lifecycle:
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Test Bash and Docker lifecycle
+      - name: Test Docker lifecycle, data persistence, reset, and CRUD
         run: ./scripts/verify-docker.sh

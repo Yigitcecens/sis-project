@@ -1,53 +1,75 @@
-# Kullanım
+# Kullanım kılavuzu
 
-## Başlatma
+Komutlar proje klasöründen çalıştırılır. Önce INSTALL.md adımlarını tamamla ve `./scripts/start.sh` çalıştır.
+
+## Öğrenci işlemleri
 
 ```bash
-./scripts/start.sh
+./sis add --id 1001 --name Ali --surname Yilmaz --dept CSE --email ali@school.edu
+./sis list
+./sis update --id 1001 --name "Ali Can" --email alican@school.edu
+./sis delete --id 1001
 ```
 
-Özel ağ ve veri volume'ü yoksa oluşturulur. PostgreSQL başlatılır, TCP üzerinden `pg_isready` beklenir, uygulama imajı derlenir ve uygulama konteyneri aynı ağda çalıştırılır. Son olarak C++/libpqxx bağlantı kontrolü yapılır.
+`add` bütün alanları ister. `update` ID ve en az bir alan ister; verilmeyen alanlar korunur. `list` ID sırasıyla, başlık satırı ve tab ayrımlı kayıtlar döndürür. Boşluk içeren değerler terminalde tırnak içine alınır. Türkçe ad/soyad desteklenir; uzunluklar UTF-8 bayt sayısıdır.
 
-Komut tekrar çalıştırılabilir. Aynı imaj ve ağ kullanılıyorsa mevcut konteynerler korunur. PostgreSQL durdurulmuşsa yeniden başlatılır. Uygulama konteyneri komut çalıştırmak için açık tutulur; aşağıdaki CLI komutları `docker exec` ile çağrılır.
+ID 1-2147483647 arasında tam sayı olmalıdır. Ad, soyad ve bölüm 1-100 bayttır; boş veya kontrol karakteri içeren değerler reddedilir. E-posta pratik ASCII adres biçiminde ve en fazla 254 bayt olmalıdır. Aynı ID veya büyük/küçük harften bağımsız aynı e-posta ikinci kez eklenemez.
 
-## Durum
+## Yardım, şema ve bağlantı
+
+```bash
+./sis --help
+./sis --version
+./sis migrate
+./sis --db-check
+```
+
+Migration ilk tablo ve indeksi oluşturur; tekrar çalıştırılabilir. Start bunu otomatik yapar. `--db-check` öğrenci tablosunu değiştirmeden DB bağlantısını kontrol eder.
+
+## Transaction örneği
+
+```bash
+./sis rollback-demo --id 700002 --name Rollback --surname Demo --dept CSE --email rollback700002@example.test
+./sis list
+```
+
+Kullanılmayan ID/e-posta seç. Aynı transaction içinde iki kez aynı ID eklenir; ikinci işlem hata verdiğinde iki yazma da geri alınır. 700002 listede görünmemelidir. ID zaten varsa komut benzersizlik hatası döndürür; yanlış biçimde başarı bildirmez.
+
+## Çıkış kodları
+
+| Kod | Anlam |
+|---|---|
+| 0 | Başarılı işlem |
+| 1 | Beklenmeyen hata veya wrapper/ortam hatası |
+| 2 | Hatalı komut/girdi |
+| 3 | Kayıt bulunamadı |
+| 4 | ID/e-posta çakışması |
+| 5 | DB bağlantısı kurulamadı |
+| 6 | SQL/şema işlemi başarısız |
+
+C++ logları UTC tarih, seviye ve olay adıyla stderr'e yazılır. Kayıt alanları ve parola loga eklenmez. Örnek: `level=INFO event=add_success`.
+
+```bash
+./sis list 2>>operations.log
+```
+
+Wrapper `docker exec` kullandığı için çıktı parent konteynerin `docker logs` akışında tutulmaz; dosya yönlendirmesiyle saklanabilir.
+
+## Konteyner yönetimi ve testler
 
 ```bash
 ./scripts/status.sh
-```
-
-İki konteynerin durumunu, ağ/volume varlığını ve PostgreSQL'in bağlantı kabul edip etmediğini gösterir.
-
-## C++ komutları
-
-```bash
-docker exec sis-project-app sis --help
-docker exec sis-project-app sis --version
-docker exec sis-project-app sis --db-check
-```
-
-`--db-check` başarılıysa `Database connection: OK` döner. Hatalı bağlantıda parola içermeyen hata mesajı ve 1 çıkış kodu verir. Bilinmeyen komut/argüman 2 çıkış kodu verir. Bu sürüm öğrenci kayıtlarına CRUD işlemi uygulamaz; bunlar final aşamasında eklenecek.
-
-## Durdurma
-
-```bash
 ./scripts/stop.sh
-```
-
-Konteynerleri ve ağı kaldırır. Veriler volume'de kalır. İkinci kez çalıştırmak da güvenlidir. Daha sonra `start.sh` ile aynı veriler yeniden kullanılır.
-
-## Otomatik kontrol
-
-```bash
+./scripts/start.sh
 ./scripts/verify-docker.sh
 ```
 
-Test kendi `sis-check-*` kaynaklarını oluşturur ve çıkarken bunları temizler. Tekrarlanan start/stop, durmuş konteynerlerin açılması, konteynerlerin yeniden kullanılabilmesi, yanlış parolanın reddi ve stop/start sonrasında SQL test kaydının korunması kontrol edilir.
-
-## İmajı yayımlama
+Stop/start kayıtları korur. `./scripts/reset.sh --yes` bütün proje verilerini siler; yalnızca bu sonucu istiyorsan kullan. Docker testi ayrı geçici kaynaklarda çalışır.
 
 ```bash
-./scripts/push.sh v0.2
+./scripts/test.sh
+./scripts/test.sh --integration
+./scripts/push.sh v1.0
 ```
 
-Docker Hub oturumu ve önceden derlenmiş yerel uygulama imajı gerekir. Yalnızca yayıncı bu komutu kullanır; sistemi çalıştırmak için imaj yayımlamak gerekmez.
+Native test için Ubuntu derleme paketleri ve entegrasyon çalışmasında ayrı test DB'si gerekir. Push yalnızca yayıncı içindir; Docker Hub oturumu ve yerel derlenmiş imaj ister.
