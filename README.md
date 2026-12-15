@@ -69,10 +69,10 @@ Gerçek sonuç ve çalışma bağlantıları: [Doğrulama kaydı](docs/VERIFICAT
 - Projects: https://github.com/users/Yigitcecens/projects/1
 - Wiki: https://github.com/Yigitcecens/sis-project/wiki
 
-GitHub ve Docker Hub hesapları okul e-postasıyla oluşturuldu ve doğrulandı. Final imajı `yigitcecens/sis-project-app:v1.0` ve `latest` etiketleriyle 15 Aralık 2026 tarihinde yayımlandı; anonim erişim kontrolü başarılı. [v1.0 sürümü](https://github.com/Yigitcecens/sis-project/releases/tag/v1.0) ve yayın kanıtları doğrulama kaydında bulunur. İmajın bağımsız komutları DB ayarları verilerek çalıştırılabilir; normal kullanım için yukarıdaki Bash akışı kullanılır.
+GitHub ve Docker Hub hesapları okul e-postasıyla oluşturuldu ve doğrulandı. Final imajı `yigitcecens/sis-project-app:v1.0` ve `latest` etiketleriyle 15 Aralık 2026 tarihinde yayımlandı; anonim erişim kontrolü başarılı. [v1.0.1 teslim sürümü](https://github.com/Yigitcecens/sis-project/releases/tag/v1.0.1) ve yayın kanıtları doğrulama kaydında bulunur. İmajın bağımsız komutları DB ayarları verilerek çalıştırılabilir; normal kullanım için yukarıdaki Bash akışı kullanılır.
 
 ## Belgeler ve teslim
 
 [INSTALL](INSTALL.md) - [MANUAL](MANUAL.md) - [Gereksinimler](docs/REQUIREMENTS.md) - [Çalışma süreci](docs/PROCESS.md) - [Demo](docs/DEMO.md) - [Soru-cevap](docs/QA.md)
 
-İlk iki kontrolün raporları `docs/WEEK1.md` ve `docs/WEEK2.md` içindedir. PDF sunumu `docs/presentation.pdf` dosyasındadır. Final ZIP adı: `230304052 - ŞEFİK YİĞİT - ÇEÇEN.zip`. Geçerli takvim: 18 Aralık 2026 final teslimi, 22-29 Aralık 2026 sunum ve canlı demo. Sunuma katılım ve Blackboard gönderimi öğrenci tarafından tamamlanır.
+İlk iki kontrolün raporları `docs/WEEK1.md` ve `docs/WEEK2.md` içindedir. İngilizce PDF sunumu `docs/presentation.pdf`, İngilizce konuşma notları `docs/SLIDE_NOTES.md` dosyasındadır. Final ZIP adı: `230304052 - ŞEFİK YİĞİT - ÇEÇEN.zip`. Geçerli takvim: 18 Aralık 2026 final teslimi, 22-29 Aralık 2026 sunum ve canlı demo. Sunuma katılım ve Blackboard gönderimi öğrenci tarafından tamamlanır.
