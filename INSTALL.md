@@ -1,73 +1,70 @@
 # Kurulum
 
-## Ortam
+## Docker ile
 
-Bash ve çalışan Docker Engine gerekir. Ubuntu üzerinde Docker Engine; macOS/Windows üzerinde Docker Desktop ya da Docker çalıştıran bir Linux geliştirme ortamı kullanılabilir. GitHub Actions kontrolleri Ubuntu 22.04 üzerinde çalışır. Docker Compose gerekmez ve kullanılmaz.
+Docker Engine çalışan bir Linux ortamı veya macOS/Windows'ta Docker Desktop kullanılabilir. Windows komutları Bash/WSL üzerinden çalıştırılır. Python 3 entegrasyon testleri, ShellCheck ise lint kontrolü için gerekir. İlk imaj derlemesinde internet erişimi gerekir.
 
 ```bash
 docker version
 docker info
 cp .env.example .env
+chmod 600 .env
+chmod +x sis scripts/*.sh
 ```
 
-`.env` içindeki `POSTGRES_PASSWORD=change-this-password` değerini kendi yerel parolanla değiştir. Değerleri tırnaksız yaz: `KEY=value`. Dosya bir shell betiği olarak çalıştırılmaz. Dış ortam değişkenleri dosyadaki değerlerden önceliklidir. Gerçek şifreyi GitHub'a yükleme.
+`.env` içindeki `POSTGRES_PASSWORD=change-this-password` değerini değiştir. Dosya `KEY=value` biçimindedir; anahtar çevresinde boşluk veya `export` kullanma. Değerler shell olarak çalıştırılmaz ve tırnaklar olduğu gibi saklanır. Ortamdan verilen değişkenler dosyadan önceliklidir. Gerçek `.env` ve erişim anahtarları Git'e eklenmez.
 
 ```bash
 ./scripts/start.sh
+./scripts/start.sh
 ./scripts/status.sh
-docker exec sis-project-app sis --version
-docker exec sis-project-app sis --db-check
+./sis --db-check
+./sis list
 ```
 
-İlk çalıştırma PostgreSQL imajını indirir ve uygulama imajını derler; internet gerekir. PostgreSQL için resmî `postgres:latest` imajı kullanılır. Veriler `/var/lib/postgresql` yoluna bağlanan `sis-project-data` volume'ünde saklanır. PGDATA bu yolun `data` alt dizinidir. Mevcut veri dizini farklı bir PostgreSQL ana sürümüne otomatik yükseltilmez; yükseltme için yedekleme/taşıma gerekir.
+Varsayılan kaynaklar: `sis-project-db`, `sis-project-app`, `sis-project-net`, `sis-project-data`. Başka bir kurulum için `SIS_PROJECT` değiştirilebilir. Uygulama imajı `sis-project-app:local` adında yerel olarak derlenir.
 
-Varsayılan adlar:
+DB portu bilgisayara açılmaz. Veri volume'ü `/var/lib/postgresql` yoluna bağlanır; `PGDATA=/var/lib/postgresql/data` kullanılır. Resmî `postgres:latest` ödev gereğidir. Etiket ileride ana sürüm değiştirebileceği için mevcut veri dizinini uyumsuz PostgreSQL sürümüyle açma; yükseltmelerde yedekleme ve uygun taşıma gerekir.
 
-| Kaynak | Ad |
-|---|---|
-| PostgreSQL konteyneri | sis-project-db |
-| Uygulama konteyneri | sis-project-app |
-| Özel bridge ağı | sis-project-net |
-| Kalıcı veri volume'ü | sis-project-data |
-| Yerel uygulama imajı | sis-project-app:local |
+## Durdurma ve sıfırlama
 
-PostgreSQL portu bilgisayara açılmaz. Uygulama DB'ye ağ içindeki konteyner adıyla bağlanır. `DB_READY_TIMEOUT` saniye cinsindedir; varsayılan örnek 90 saniyedir.
+```bash
+./scripts/stop.sh
+# Yalnızca bütün proje verilerini silmek istiyorsan:
+./scripts/reset.sh --yes
+```
 
-## Sorun giderme
+Stop konteynerleri ve ağı kaldırır, volume'ü korur. Reset volume'ü ve içindeki veriyi de siler. Bu komutlar tekrar çalıştırılabilir; başka projeye ait etiketli kaynaklara müdahale etmez.
 
-- Docker daemon erişilemiyorsa Docker'ı başlat ve `docker info` sonucunu kontrol et.
-- DB hazır olmuyorsa `docker logs sis-project-db` çıktısını incele.
-- Mevcut volume ilk başlatmadaki kullanıcı/parolayı saklar. `.env` parolasını değiştirmek mevcut DB parolasını değiştirmez; eski doğru ayarı kullan veya PostgreSQL içinde parolayı değiştir.
-- Aynı isimde bu projeye ait olmayan bir kaynak varsa betikler onu değiştirmeden durur. Farklı bir `SIS_PROJECT` adı seçebilirsin.
-- İşlem kesilip `.sis-lock` kalmışsa başka bir betiğin çalışmadığını kontrol ettikten sonra boş kilit dizinini `rmdir .sis-lock` ile kaldır.
-- Betikler hata durumunda yalnızca o başlatmada oluşturulan konteynerleri ve ağı temizler; veri volume'ü korunur.
-
-## Yerel C++ derlemesi
+## Native Ubuntu 22.04 derlemesi
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y g++ make cmake pkg-config libpqxx-dev shellcheck
-cmake -S . -B build
-cmake --build build
-./build/sis --help
+sudo apt-get install -y g++ make cmake pkg-config libpqxx-dev python3 shellcheck
+./scripts/test.sh
 ```
 
-Ubuntu üzerinde imaj/yaşam döngüsü doğrulaması:
+Libpqxx 6.4'ün `exec_params` API'si hedeflenir. Ayrı bir PostgreSQL test DB'si için PGHOST, PGPORT, PGUSER, PGDATABASE, PGPASSWORD ve PGCONNECT_TIMEOUT değişkenlerini ayarla; ardından `./scripts/test.sh --integration` çalıştır. Docker içindeki özel DB'ye native uygulama localhost'tan erişemez; Docker testinde `./sis` wrapper'ı kullanılır.
+
+## Docker doğrulaması
 
 ```bash
-shellcheck scripts/*.sh
+shellcheck scripts/*.sh sis
+python3 tests/orchestration_simulated.py
 ./scripts/verify-docker.sh
 ```
 
-## Docker Hub yayını
+Son komut geçici `sis-test-*` kaynaklarını oluşturur. CRUD/transaction testleri, tekrar start/stop/reset, veri kalıcılığı ve sıfırlama kontrolünden sonra yalnızca kendi test kaynaklarını temizler. Gerçek proje volume'ünü kullanmaz.
 
-GitHub ve Docker Hub hesapları okul e-postasıyla oluşturuldu ve doğrulandı. GitHub deposunun Actions secrets bölümünde yalnızca yayın için kullanılan `DOCKERHUB_TOKEN` tanımlanır. Token dosyaya, commit'e veya rapora yazılmaz.
+## Sorun giderme
 
-`Publish week 2 image` workflow'u main dalından başlatılır. Önce Docker yaşam döngüsünü test eder; sonra imajı derleyip `yigitcecens/sis-project-app:v0.2` ve `latest` olarak yayımlar. Son adım boş bir Docker kimlik bilgisi diziniyle manifest sorgulayarak anonim erişimi kontrol eder.
+- Docker erişilemiyorsa daemon'u başlat; `docker info` sonucunu kontrol et.
+- Hazırlık zaman aşımında `docker logs sis-project-db` çıktısını incele. Başlatma hatasında veri volume'ü silinmez.
+- `.env` parolasını değiştirmek mevcut volume'deki DB kullanıcısının parolasını değiştirmez. Mevcut doğru ayarı kullan veya PostgreSQL içinde bilinçli olarak değiştir.
+- `.sis-lock` kalmışsa başka işlem çalışmadığını doğruladıktan sonra boş dizini `rmdir .sis-lock` ile kaldır. Ayrı checkout'lardan aynı kaynaklara eşzamanlı işlem yapma.
+- Kaynak başka projeye aitse farklı bir `SIS_PROJECT` seç.
+- Şema eksikse `./sis migrate` çalıştır. Bu ilk şemayı idempotent oluşturur; genel bir sürüm yükseltme sistemi değildir.
 
-Elle yayın için Docker Hub oturumu açıldıktan sonra:
+## Yayın
 
-```bash
-docker build -t sis-project-app:local .
-./scripts/push.sh v0.2
-```
+`./scripts/push.sh v1.0`, önceden derlenen uygulamayı `v1.0` ve `latest` olarak gönderir. GitHub'daki `Publish final image` akışı önce gerçek Docker testini yapar, sonra imajı derler ve mevcut `DOCKERHUB_TOKEN` Actions secret'ıyla yayımlar. Son adım boş Docker kimlik bilgisi dizininden manifest sorgulayarak anonim erişimi doğrular. Anahtar kaynak koda veya ZIP'e eklenmez.
