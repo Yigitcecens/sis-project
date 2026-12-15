@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# shellcheck source=scripts/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scripts/common.sh"
+require_docker
+exists container "$APP_CONTAINER" || fail 'Application is not started. Run ./scripts/start.sh.'
+assert_owned container "$APP_CONTAINER"
+# Keep cleanup traps in this shell; propagate the C++ program's exit code.
+docker exec "$APP_CONTAINER" sis "$@"
