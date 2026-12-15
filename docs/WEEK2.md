@@ -29,7 +29,22 @@ Ubuntu üzerinde C++ derlemesi, ShellCheck ve gerçek Docker yaşam döngüsü k
 
 Başarılı CI: https://github.com/Yigitcecens/sis-project/actions/runs/47571175769
 
-Docker Hub deposu Public olarak oluşturuldu. İmaj yayını ve anonim erişim doğrulaması henüz tamamlanmadı; sonuç bağlantısı yayın sonrasında eklenecek.
+Docker Hub deposu Public. Uygulama imajı `yigitcecens/sis-project-app:v0.2` ve `latest` etiketleriyle yayımlandı. Yayın akışı boş Docker kimlik bilgisi diziniyle manifest sorguladı; anonim erişim başarılı.
+
+- Ana dal CI sonucu: https://github.com/Yigitcecens/sis-project/actions/runs/47571648469
+- Yayın ve anonim erişim kontrolü: https://github.com/Yigitcecens/sis-project/actions/runs/47572106195
+- İmaj digest: `sha256:c3b9aa9a3a0010cee9be0f71509c3bc68df08fbf9be554ef96e4379fe0715047`
+- Yayınlanan kod sürümü: `4191064868dcd5b209dc0e3baa79f80c090ee918`
+
+## GitHub çalışması
+
+Bu aşamada dokuz geliştirme/düzeltme commiti yapıldı. Dört Docker/Bash PR'ı (#10, #14, #15, #16) öz incelemelerden sonra develop dalına alındı; #17 ile ana dala taşındı. ShellCheck yardımcı dosya ayarı için gerçek CI hatası giderildi. Başarısız ilk çalışmalardan sonraki son kontroller başarılı.
+
+- PR #10: https://github.com/Yigitcecens/sis-project/pull/10
+- PR #14: https://github.com/Yigitcecens/sis-project/pull/14
+- PR #15: https://github.com/Yigitcecens/sis-project/pull/15
+- PR #16: https://github.com/Yigitcecens/sis-project/pull/16
+- Ana dala aktarım: https://github.com/Yigitcecens/sis-project/pull/17
 
 ## Bağlantılar
 

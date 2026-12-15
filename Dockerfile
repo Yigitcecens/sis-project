@@ -7,7 +7,10 @@ WORKDIR /build
 COPY CMakeLists.txt ./
 COPY include include
 COPY src src
-RUN cmake -S . -B out -DCMAKE_BUILD_TYPE=Release && cmake --build out --parallel 2
+COPY tests/unit.cpp tests/unit.cpp
+RUN cmake -S . -B out -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build out --parallel 2 \
+    && ctest --test-dir out --output-on-failure
 
 FROM ubuntu:22.04 AS runtime
 ENV DEBIAN_FRONTEND=noninteractive PGCONNECT_TIMEOUT=5
@@ -18,4 +21,4 @@ COPY --from=build /build/out/sis /usr/local/bin/sis
 USER sis
 WORKDIR /home/sis
 ENTRYPOINT ["sis"]
-CMD ["--help"]
+CMD ["help"]

@@ -35,7 +35,14 @@ docker exec sis-project-app sis --db-check
 - GitHub Actions: https://github.com/Yigitcecens/sis-project/actions
 - Docker Hub uygulama imajı adresi: https://hub.docker.com/r/yigitcecens/sis-project-app
 
-Docker Hub yayını tamamlanınca `v0.2` etiketi kullanılacak. Yayın ve anonim erişim doğrulaması ikinci hafta raporunda ayrıca belirtilecek.
+`v0.2` ve `latest` etiketleri yayımlandı; anonim erişim kontrolü başarılı.
+
+```bash
+docker pull yigitcecens/sis-project-app:v0.2
+docker run --rm yigitcecens/sis-project-app:v0.2 --help
+```
+
+İlk yayın imajı Linux/amd64 içindir. `start.sh` uygulamayı çalıştığı bilgisayarda yerel olarak derler.
 
 ## Kontroller
 

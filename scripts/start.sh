@@ -60,6 +60,7 @@ CREATED_APP=1
 elif [[ "$(docker container inspect --format '{{.State.Running}}' "$APP_CONTAINER")" != true ]]; then
     docker start "$APP_CONTAINER" >/dev/null
 fi
+docker exec "$APP_CONTAINER" sis migrate
 docker exec "$APP_CONTAINER" sis --db-check
 START_SUCCESS=1
-printf 'Ready. Try: docker exec %s sis --db-check\n' "$APP_CONTAINER"
+printf 'Ready. Try: ./sis list\n'

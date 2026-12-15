@@ -1,38 +1,55 @@
-#include "sis/student.hpp"
-#include <pqxx/pqxx>
+#include "sis/cli.hpp"
+#include "sis/database.hpp"
+#include <ctime>
+#include <iomanip>
 #include <iostream>
-#include <string>
-
+namespace {
+void log(const std::string& level, const std::string& event) {
+    const auto now = std::time(nullptr);
+    std::cerr << std::put_time(std::gmtime(&now), "%Y-%m-%dT%H:%M:%SZ")
+              << " level=" << level << " event=" << event << '\n';
+}
+}
 int main(int argc, char* argv[]) {
-    const std::string command = argc == 2 ? argv[1] : "";
-    if (argc == 1 || command == "--help") {
-        std::cout << "Student Information System\n"
-                  << "Usage: sis [--help | --version | --db-check]\n"
-                  << "CRUD commands will be added in the next stage.\n";
-        return 0;
-    }
-    if (command == "--version") {
-        std::cout << "sis 0.2.0\n";
-        return 0;
-    }
-    if (command == "--db-check") {
-        try {
-            // libpq reads PGHOST, PGPORT, PGUSER, PGDATABASE and PGPASSWORD.
-            pqxx::connection connection;
-            pqxx::read_transaction transaction(connection);
-            const auto result = transaction.exec("SELECT 1");
-            if (result.size() != 1 || result[0][0].as<int>() != 1) {
-                std::cerr << "Unexpected database response.\n";
-                return 1;
-            }
-            std::cout << "Database connection: OK\n";
-            return 0;
-        } catch (const std::exception&) {
-            // Connection errors can contain credentials; do not print them.
-            std::cerr << "Database connection failed. Check DB status and PG settings.\n";
-            return 1;
+    try {
+        auto c = sis::parse_command(std::vector<std::string>(argv + 1, argv + argc));
+        if (c.action == "help") { std::cout << sis::usage(); return 0; }
+        if (c.action == "--version") { std::cout << "sis 1.0.0\n"; return 0; }
+        sis::Database db;
+        if (c.action == "--db-check") { db.check(); std::cout << "Database connection: OK\n"; }
+        if (c.action == "migrate") { db.migrate(); std::cout << "Schema ready.\n"; }
+        if (c.action == "add") { db.add(sis::student_from(c)); std::cout << "Student added.\n"; }
+        if (c.action == "list") {
+            std::cout << "ID\tNAME\tSURNAME\tDEPARTMENT\tEMAIL\n";
+            for (const auto& s : db.list())
+                std::cout << s.id << '\t' << s.name << '\t' << s.surname << '\t'
+                          << s.department << '\t' << s.email << '\n';
         }
+        if (c.action == "update") {
+            db.update(sis::parse_id(c.options.at("--id")), sis::patch_from(c));
+            std::cout << "Student updated.\n";
+        }
+        if (c.action == "delete") {
+            db.remove(sis::parse_id(c.options.at("--id"))); std::cout << "Student deleted.\n";
+        }
+        if (c.action == "rollback-demo") {
+            db.rollback_demo(sis::student_from(c)); std::cout << "Rollback verified: no student inserted.\n";
+        }
+        log("INFO", c.action + "_success");
+        return 0;
+    } catch (const sis::InputError& e) {
+        log("WARN", "invalid_input"); std::cerr << "Input error: " << e.what() << '\n'; return 2;
+    } catch (const sis::NotFound& e) {
+        log("WARN", "not_found"); std::cerr << e.what() << '\n'; return 3;
+    } catch (const pqxx::unique_violation&) {
+        log("WARN", "duplicate_record"); std::cerr << "ID or email already exists.\n"; return 4;
+    } catch (const pqxx::broken_connection&) {
+        log("ERROR", "database_connection_failed");
+        std::cerr << "Cannot connect to PostgreSQL. Check database status and PG* settings.\n"; return 5;
+    } catch (const pqxx::sql_error&) {
+        log("ERROR", "database_query_failed");
+        std::cerr << "Database operation failed. Run migrate and check the schema/server logs.\n"; return 6;
+    } catch (const std::exception&) {
+        log("ERROR", "unexpected_failure"); std::cerr << "Unexpected operation failure.\n"; return 1;
     }
-    std::cerr << "Unknown command or arguments. Use --help.\n";
-    return 2;
 }
