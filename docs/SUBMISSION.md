@@ -3,11 +3,11 @@
 Öğrenci: Şefik Yiğit Çeçen - 230304052  
 Son teslim: 18 Aralık 2026
 
-Blackboard'a bütün proje klasörünü içeren `230304052 - ŞEFİK YİĞİT - ÇEÇEN.zip` yüklenir. Gerekli bağlantılar:
+Blackboard'a bütün proje klasörünü içeren `230304052 - ŞEFİK YİĞİT - ÇEÇEN - FINAL.zip` yüklenir. Gerekli bağlantılar:
 
 - GitHub: https://github.com/Yigitcecens/sis-project
 - Docker Hub: https://hub.docker.com/r/yigitcecens/sis-project-app
-- Sürüm: https://github.com/Yigitcecens/sis-project/releases/tag/v1.0.1
+- Sürüm: https://github.com/Yigitcecens/sis-project/releases/tag/v1.0.2
 - İmaj etiketi: yigitcecens/sis-project-app:v1.0
 - Doğrulama ve CI bağlantıları: VERIFICATION.md
 
