@@ -1,6 +1,6 @@
 # Final doğrulama kaydı
 
-Tarih: 15 Aralık 2026. Sonuçlar gerçek GitHub Actions Ubuntu ortamından alınmıştır; yerel Mac'te çalıştırıldığı iddia edilmez.
+CI doğrulaması: 15 Aralık 2026, GitHub Actions Ubuntu ortamı. Yerel Docker provası ayrıca 15-16 Aralık 2026 tarihinde Apple Silicon Mac'te tamamlandı; ayrıntılar DEMO_RESULTS.md içindedir.
 
 ## Başarılı kontroller
 
@@ -26,9 +26,9 @@ CI: https://github.com/Yigitcecens/sis-project/actions/runs/49580225165
 - İmaj: `yigitcecens/sis-project-app:v1.0`; `latest` aynı manifesti gösterir.
 - Manifest digest: `sha256:1f610aa847a75daef892f6cd6d3cf329ffe4d09eecf012354da6f15eb60ed940`.
 - Docker Hub: https://hub.docker.com/r/yigitcecens/sis-project-app
-- GitHub release: https://github.com/Yigitcecens/sis-project/releases/tag/v1.0.1
+- GitHub release: https://github.com/Yigitcecens/sis-project/releases/tag/v1.0.2
 
-Yayın öncesi gerçek Docker CRUD/rollback, kalıcılık ve reset kontrolleri tekrar başarılı geçti. Ardından kimlik doğrulaması olmayan ayrı Docker yapılandırmasıyla final manifestine erişildi. Yayın sonrası eklenen sonuç belgeleri uygulama kodunu, Dockerfile'ı, betikleri veya testleri değiştirmez. İngilizce sunum ve konuşma notları 15 Aralık 2026 tarihinde v1.0.1 belge düzeltmesine eklendi. Final ZIP, v1.0.1 etiketinin dosyalarıyla eşleştirilir. Uygulama imajı v1.0 olarak kalır; uygulama kodu değişmedi.
+Yayın öncesi gerçek Docker CRUD/rollback, kalıcılık ve reset kontrolleri tekrar başarılı geçti. Ardından kimlik doğrulaması olmayan ayrı Docker yapılandırmasıyla final manifestine erişildi. Yayın sonrası eklenen sonuç belgeleri uygulama kodunu, Dockerfile'ı, betikleri veya testleri değiştirmez. İngilizce sunum ve konuşma notları 15 Aralık 2026 tarihinde v1.0.1 belge düzeltmesine eklendi. Sade İngilizce sunuma kendi kodumuzun küçük görüntüleri ve gerçek test çıktısı 16 Aralık 2026 tarihinde eklendi. Final ZIP, v1.0.2 etiketinin dosyalarıyla eşleştirilir. Uygulama imajı v1.0 olarak kalır; uygulama kodu değişmedi.
 
 ## Sunum ve gönderim
 

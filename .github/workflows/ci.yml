@@ -49,3 +49,33 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test Docker lifecycle, data persistence, reset, and CRUD
         run: ./scripts/verify-docker.sh
+  package-final:
+    needs: [build-test, docker-lifecycle]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[package v1.0.2]')
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create and verify the final ZIP
+        run: |
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python3 scripts/package_submission.py --output "$RUNNER_TEMP/230304052-SEFIK-YIGIT-CECEN-FINAL.zip"
+      - name: Publish the final presentation release
+        run: |
+          tag=v1.0.2
+          asset=230304052-SEFIK-YIGIT-CECEN-FINAL.zip
+          if gh release view "$tag" >/dev/null 2>&1; then
+            target=$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')
+            test "$target" = "$GITHUB_SHA" || { echo 'The existing release points to a different commit.'; exit 1; }
+            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq "$asset"; then
+              echo 'The final ZIP is already attached to this release.'
+            else
+              gh release upload "$tag" "$RUNNER_TEMP/$asset"
+            fi
+          else
+            gh release create "$tag" "$RUNNER_TEMP/$asset" --target "$GITHUB_SHA" --title 'v1.0.2 - Final presentation and submission' --notes-file docs/RELEASE_v1.0.2.md --latest
+          fi
