@@ -1,12 +1,21 @@
 # Presentation speaking notes
 
-1. **Introduction:** This is a C++17/PostgreSQL student information system. Bash scripts manage the containers without Docker Compose.
-2. **Architecture:** The ./sis wrapper calls docker exec. The C++ application connects to the database container by its private network name. A named volume stores data separately from the containers. The database port is not exposed to the host.
-3. **Data model and CRUD:** IDs and case-insensitive email addresses are unique. Explain the UTF-8 byte limits. Add requires every field; update changes only the supplied fields.
-4. **Transactions:** Two INSERTs run inside one pqxx::work. The second INSERT conflicts, so commit is never reached. Destroying the transaction object rolls back the first INSERT too. If the first ID already exists, the demo command reports an error.
-5. **Scripts:** Explain start, stop and reset. Stop preserves data; reset --yes removes it. Ownership labels and a lock protect unrelated resources and prevent concurrent orchestration.
-6. **Tests:** There are 40 unit checks, 18 native database scenarios and a real Docker lifecycle test. The Docker wrapper skips one connection-failure scenario that runs in native CI. Open the successful run linked in VERIFICATION.md.
-7. **Live demo:** Follow DEMO.md: start twice, perform CRUD, show expected validation errors and rollback, verify persistence after stop/start, then delete the demo record.
-8. **Delivery:** Show GitHub, Docker Hub and the release tag. Automated test results support the demo, but be ready to explain why the code works and answer questions.
+1. **Introduction:** Hello. My project is a student information system. It helps us manage student records.
+2. **Main functions:** We can add, list, update and delete students. Each record has an ID, a name, a surname, a department and an email.
+3. **How it works:** The system has two parts: an application and a database. The application runs the commands. The database stores student records. Docker runs them in separate containers.
+4. **Data protection:** The program checks the input. It does not accept the same ID twice. If a step fails, the whole change is undone. The small code image shows our Database::add function: validation, a transaction, an INSERT and commit.
+5. **Scripts:** I use scripts to start, stop and check the system. Stopping keeps the data; reset removes it. The code image shows how the application checks the database before reporting that startup succeeded.
+6. **Tests:** There are 40 unit checks and 18 database test scenarios. The image contains real selected output from the local rehearsal: 40 unit checks passed; the Docker integration run had 17 passed and 1 expected skip. The skipped connection-failure case runs in native CI. See DEMO_RESULTS.md for the evidence.
+7. **Live demo:** Now I will show the program. First I start the system. Then I add, list, update and delete a student. I also show a wrong input, an undone change and data after a restart.
+8. **Closing:** The project brings together an application, a database, containers and tests. Thank you for listening.
 
-Sources: src/main.cpp, src/cli.cpp, src/database.cpp, src/validation.cpp, scripts/, tests/, docs/VERIFICATION.md.
+## Short phrases during the demo
+
+- Start: I run start twice. It reuses the existing resources.
+- CRUD: I add a student. Here is the record. Now I change the email.
+- Errors: This ID already exists. This email is not valid.
+- Rollback: This change fails. No new record is saved.
+- Persistence: I restart the system. The student is still here.
+- Delete: Now I delete the student. The record is gone.
+
+Sources: src/database.cpp lines 37-42; scripts/start.sh lines 63-65; src/validation.cpp; tests/; docs/DEMO_RESULTS.md; docs/VERIFICATION.md. The code pictures come from this project's own files.
